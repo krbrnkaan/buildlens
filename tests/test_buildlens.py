@@ -220,7 +220,7 @@ def test_markdown_does_not_render_untrusted_html(tmp_path: Path) -> None:
 def test_cli_usage_and_terminal(tmp_path: Path) -> None:
     assert run_cli().returncode == 2
     assert run_cli("--help").returncode == 0
-    assert run_cli("--version").stdout.strip() == "0.1.0"
+    assert run_cli("--version").stdout.strip() == "0.2.0rc2"
     path = tmp_path / "example.txt"
     path.write_text("No space left on device")
     result = run_cli("analyze", str(path))

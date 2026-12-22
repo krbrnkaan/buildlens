@@ -18,7 +18,7 @@ from buildlens.reader import InputError, read_log
 
 def test_release_version_is_consistent() -> None:
     metadata = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
-    assert metadata["project"]["version"] == __version__ == "0.1.0"
+    assert metadata["project"]["version"] == __version__ == "0.2.0rc2"
     assert metadata["project"]["requires-python"] == ">=3.11"
     assert metadata["project"]["dependencies"] == []
 

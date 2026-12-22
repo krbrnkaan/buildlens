@@ -1,4 +1,4 @@
-"""Assert metadata and archive contents for the locally built v0.1.0 artifacts."""
+"""Assert metadata and archive contents for the locally built release artifacts."""
 
 import configparser
 import tarfile
@@ -11,8 +11,8 @@ from pathlib import Path
 def main() -> None:
     root = Path(__file__).resolve().parents[1]
     project = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))["project"]
-    assert project["version"] == "0.1.0"
-    stem = "buildlens-0.1.0"
+    version = project["version"]
+    stem = f"buildlens-{version}"
     required = [
         "README.md",
         "LICENSE",
@@ -27,10 +27,13 @@ def main() -> None:
         ".github/workflows/ci.yml",
         ".github/ISSUE_TEMPLATE/bug_report.yml",
         "docs/releases/v0.1.0.md",
+        f"docs/releases/v{version}.md",
+        "docs/ci-triage.md",
+        "tools/ci-triage.sh",
     ]
     with zipfile.ZipFile(root / "dist" / f"{stem}-py3-none-any.whl") as wheel:
         metadata = BytesParser().parsebytes(wheel.read(f"{stem}.dist-info/METADATA"))
-        assert metadata["Name"] == "buildlens" and metadata["Version"] == "0.1.0"
+        assert metadata["Name"] == "buildlens" and metadata["Version"] == version
         assert metadata["Requires-Python"] == ">=3.11"
         assert metadata["License-Expression"] == "MIT"
         assert all('extra == "dev"' in value for value in metadata.get_all("Requires-Dist", []))

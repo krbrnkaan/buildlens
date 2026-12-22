@@ -4,6 +4,7 @@ import codecs
 import os
 import stat
 from pathlib import Path
+from typing import BinaryIO
 
 MAX_BYTES = 10 * 1024 * 1024
 MAX_LINES = 100_000
@@ -27,6 +28,18 @@ def read_log(path: Path) -> tuple[str, list[str]]:
             data = stream.read(MAX_BYTES + 1)
     except OSError:
         raise InputError("Cannot read input file; check its existence and permissions.") from None
+    return decode_log(data)
+
+
+def read_stream(stream: BinaryIO) -> tuple[str, list[str]]:
+    try:
+        data = stream.read(MAX_BYTES + 1)
+    except OSError:
+        raise InputError("Cannot read standard input.") from None
+    return decode_log(data)
+
+
+def decode_log(data: bytes) -> tuple[str, list[str]]:
     if len(data) > MAX_BYTES:
         raise InputError("Input exceeds the 10 MiB limit; split it into smaller log files.")
     encoding = (

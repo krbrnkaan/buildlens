@@ -1,6 +1,6 @@
 # BuildLens
 
-Version 0.1.0. See the [GitHub Release](https://github.com/krbrnkaan/buildlens/releases/tag/v0.1.0)
+This checkout is the 0.2.0rc2 release candidate. The latest published release remains 0.1.0. See the [GitHub Release](https://github.com/krbrnkaan/buildlens/releases/tag/v0.1.0)
 for the wheel, source distribution, SHA-256 checksums and final CI evidence, and
 the [release notes](docs/releases/v0.1.0.md) for supported features and limitations.
 No PyPI publication is provided.
@@ -76,23 +76,49 @@ syntax uses argparse's usage message on stderr, even when JSON was requested.
 | 1 | Analysis completed with `UNKNOWN` |
 | 2 | Input or command usage error, or a report output write failure |
 
+Use `-` instead of a filename to read a pipe with the same input limits.
+See [CI integration](docs/ci-triage.md) for preserving a build failure's exit status
+and keeping raw output out of the job log.
+
+### Compare two failed CI runs
+
+```sh
+buildlens compare previous.log current.log --format markdown
+buildlens compare previous.log current.log --format json
+```
+
+Each input is a bounded local log. Compare groups exact normalized evidence as
+**New**, **Recurring**, or **Not observed in current log**, with source line
+numbers. A missing message is not proof a problem was fixed; differing paths,
+versions, step order or log coverage can affect the comparison. If either input is
+unrecognized or has analysis warnings, comparison is inconclusive and shows the
+individual reports without guessing about regressions. Exit codes: 0 comparable,
+1 inconclusive, 2 input/usage/output error. JSON comparison has its own
+`compare-1.0` schema label; single-log JSON stays at `1.0`.
+
 ## Supported evidence
 
 | Category | Examples |
 | --- | --- |
 | JVM_DEPENDENCY | Gradle unresolved configurations/coordinates; Maven missing or untransferable artifacts |
+| DOTNET_SDK | .NET SDK selection errors NETSDK1045 and NETSDK1141 |
 | NPM_DEPENDENCY | ERESOLVE, ETARGET, E404, unresolved dependency tree |
 | NPM_LOCKFILE | Clean-install lockfile prerequisites, missing lockfile entries, out-of-sync manifests |
+| PIP_DEPENDENCY | Explicit pip distribution resolution errors |
 | PYTHON_MODULE | ModuleNotFoundError or ImportError reporting `No module named` |
 | PERMISSION | EACCES, EPERM, permission denied, Windows access denied |
 | DISK_SPACE | ENOSPC, no space left, disk full |
 | AUTHENTICATION | Authentication failed, invalid access/authentication token, E401/E403, HTTP rejection, SSH public-key denial |
+| DOCKER_CONTEXT | BuildKit missing path during context checksum calculation |
+| JAVA_TARGET | Maven compiler explicitly rejects the requested Java release |
+| CARGO_LOCKFILE | Cargo requires a lockfile update but is running with `--locked` |
+| GO_MODULE | Go explicitly reports that go.mod needs updating |
 | GITHUB_ACTIONS | Action resolution/download failures and missing action metadata |
 | UNKNOWN | Generic GitHub Actions exit messages, unsupported errors, empty or inconclusive logs |
 
 Specific signatures take priority over generic exit wrappers. The first matching
 rule on a line wins: disk, authentication, permissions, Python, npm lockfile,
-npm dependency, JVM dependency, GitHub Actions. Generic messages appear as
+pip and npm dependencies, JVM dependency, .NET SDK, Docker, Java target, Cargo, Go, then GitHub Actions. Generic messages appear as
 evidence only when no supported diagnosis is found. Reports can contain multiple
 distinct diagnoses, ordered by first appearance. There is no causal ranking.
 

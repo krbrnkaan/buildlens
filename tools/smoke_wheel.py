@@ -55,9 +55,23 @@ def main() -> None:
         result = run("analyze", str(Path(directory) / "missing.log"), "--format", "json")
         assert result.returncode == 2
         assert "error" in json.loads(result.stdout)
+        result = run(
+            "compare",
+            str(root / "samples/mixed.log"),
+            str(root / "samples/mixed.log"),
+            "--format",
+            "json",
+        )
+        assert result.returncode == 0, result.stderr
+        comparison = json.loads(result.stdout)
+        assert comparison["schema_version"] == "compare-1.0"
+        assert len(comparison["recurring"]) == 6
+        assert comparison["new"] == comparison["not_observed"] == []
         assert run("--help").returncode == 0
-        assert run("--version").stdout.strip() == "0.1.0"
-    print("Installed-wheel smoke: all formats, UNKNOWN, input error, help, version passed")
+        assert run("--version").stdout.strip() == "0.2.0rc2"
+    print(
+        "Installed-wheel smoke: all formats, comparison, UNKNOWN, input error, help, version passed"
+    )
 
 
 if __name__ == "__main__":

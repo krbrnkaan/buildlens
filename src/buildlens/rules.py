@@ -56,6 +56,16 @@ RULES = (
         "and module search path.",
     ),
     rule(
+        "pip-package-resolution",
+        "PIP_DEPENDENCY",
+        r"^\s*(?:##\[error\]\s*)?ERROR:\s*(?:Could not find a version that satisfies "
+        r"the requirement|No matching distribution found for)\s+\S",
+        "pip reports that it could not find a compatible distribution; "
+        "the exact cause is unverified.",
+        "Check the requirement, runner Python version and platform, and the package index "
+        "configuration without printing credentials.",
+    ),
+    rule(
         "npm-lockfile",
         "NPM_LOCKFILE",
         r"(?:npm (?:ERR!|error).*\bELOCKVERIFY\b|"
@@ -87,6 +97,47 @@ RULES = (
         "configuration, or access may be involved.",
         "Check artifact coordinates, repository configuration, connectivity, and any more specific "
         "authentication error in the report.",
+    ),
+    rule(
+        "dotnet-sdk-version",
+        "DOTNET_SDK",
+        r"(?:^\s*|:\s*)(?:error\s+|##\[error\]\s*(?:error\s+)?)NETSDK(?:1045|1141)\s*:",
+        "The .NET tooling reports that the selected SDK cannot target the project framework "
+        "or resolve the SDK requested in global.json.",
+        "On the failing runner, compare dotnet --list-sdks and dotnet --info with "
+        "global.json (if present) and the project's target frameworks.",
+    ),
+    rule(
+        "docker-build-context",
+        "DOCKER_CONTEXT",
+        r"\bfailed to compute cache key: failed to calculate checksum of ref\b[^\n]{0,800}"
+        r": not found\s*$",
+        "Docker BuildKit could not locate a path while computing the build cache key.",
+        "Check COPY or ADD paths relative to the build context and review .dockerignore.",
+    ),
+    rule(
+        "maven-jdk-release",
+        "JAVA_TARGET",
+        r"\bmaven-compiler-plugin:[\w.-]+:(?:compile|testCompile)\b[^\n]{0,800}"
+        r"\brelease version \d+ not supported\b",
+        "The Maven compiler reports that it does not support the requested Java release.",
+        "Compare the JDK shown by mvn -v and the configured toolchain with maven.compiler.release.",
+    ),
+    rule(
+        "cargo-locked",
+        "CARGO_LOCKFILE",
+        r"\berror:\s+the lock file\s+[^\n]{0,600}Cargo\.lock needs to be updated\s+"
+        r"but --locked was passed\b",
+        "Cargo reports that the lockfile must change but the build requires it to stay fixed.",
+        "Review workspace manifest changes and regenerate Cargo.lock with the target toolchain.",
+    ),
+    rule(
+        "go-module-readonly",
+        "GO_MODULE",
+        r"^\s*(?:\d{4}-\d\d-\d\dT[\d:.+Z-]+\s+)?"
+        r"go: updates to go\.mod needed(?:; to update it:|, disabled by -mod=readonly)\s*$",
+        "Go reports that module updates are required for this build.",
+        "Review go.mod and go.sum changes after go mod tidy with the CI Go version.",
     ),
     rule(
         "github-action",

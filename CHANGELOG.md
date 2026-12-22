@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.0rc2 (unpublished release candidate)
+
+- Compare two failed local CI logs by exact normalized evidence without
+  inferring that an absent message means a fix.
+- Recognize explicit Docker context, Maven target Java release, Cargo locked
+  lockfile, and Go module-update failures.
+- Verify the comparison from an installed wheel; preserve the single-log schema.
+
+## 0.2.0rc1 (unpublished release candidate)
+
+- Accept bounded standard input via `buildlens analyze -`.
+- Diagnose explicit pip distribution resolution and .NET SDK selection errors.
+- Add an opt-in Bash CI example that keeps the original build failure status
+  and writes a local report instead of printing raw build output.
+
 ## 0.1.0 — 2026-10-22
 
 First official GitHub release. No PyPI publication.

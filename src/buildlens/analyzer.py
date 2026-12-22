@@ -3,9 +3,10 @@
 import hashlib
 import re
 from pathlib import Path
+from typing import BinaryIO
 
 from buildlens.models import Diagnosis, Evidence, Report
-from buildlens.reader import read_log
+from buildlens.reader import read_log, read_stream
 from buildlens.redaction import redact
 from buildlens.rules import DOCUMENTATION_EXAMPLE, GENERIC, RULES
 
@@ -28,6 +29,15 @@ def fingerprint(rule_id: str, text: str) -> str:
 
 def analyze(path: Path) -> Report:
     text, warnings = read_log(path)
+    return analyze_text(path.name, text, warnings)
+
+
+def analyze_stream(stream: BinaryIO) -> Report:
+    text, warnings = read_stream(stream)
+    return analyze_text("stdin", text, warnings)
+
+
+def analyze_text(source: str, text: str, warnings: list[str]) -> Report:
     lines = redact(text).split("\n") if text else []
     if lines and lines[-1] == "":
         lines.pop()
@@ -82,5 +92,5 @@ def analyze(path: Path) -> Report:
             )
         )
     return Report(
-        redact(path.name).replace("\n", " ").replace("\r", " "), len(lines), diagnoses, warnings
+        redact(source).replace("\n", " ").replace("\r", " "), len(lines), diagnoses, warnings
     )
